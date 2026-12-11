@@ -6,6 +6,7 @@ import numpy as np
 from transformer.layers.module import Module
 from transformer.layers.linear import Linear
 from transformer.layers.dropout import Dropout
+from transformer.functional import softmax
 
 
 class ScaledDotProductAttention(Module):
@@ -13,13 +14,23 @@ class ScaledDotProductAttention(Module):
 
     def __init__(self, dropout: float = 0.0) -> None:
         super().__init__()
-        raise NotImplementedError
-
+        ...
     def forward(self, Q: np.ndarray, K: np.ndarray, V: np.ndarray,
                 mask: np.ndarray | None = None) -> np.ndarray:
         """Q (B,h,Tq,d_k), K/V (B,h,Tk,d_k), mask broadcastable to (B,h,Tq,Tk) -> (B,h,Tq,d_k)."""
-        raise NotImplementedError
+        self.Q = Q
+        self.K = K
+        self.V = V
+        
+        d_k = Q.shape[-1]
+        scores = Q @ K.swapaxes(-1, -2) / np.sqrt(d_k)
+        if mask is not None:
+            scores = np.where(mask, scores, -1e9) 
+        P = softmax(scores)     
 
+        self.P = P
+        
+        return P @ V 
     def backward(self, dout: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """(B,h,Tq,d_k) -> (dQ, dK, dV)."""
         raise NotImplementedError
