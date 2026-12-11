@@ -27,9 +27,9 @@ def gelu(x: np.ndarray, deriv: bool = False) -> np.ndarray:
 # masks
 def make_padding_mask(tokens: np.ndarray, pad_id: int) -> np.ndarray:
     """(B, T) token ids -> (B, 1, 1, T) boolean mask, True where attention is allowed."""
-    raise NotImplementedError
+    return (tokens != pad_id)[:, None, None, :]
 
 
 def make_causal_mask(T: int) -> np.ndarray:
     """(1, 1, T, T) boolean lower-triangular mask: position i may attend to j <= i."""
-    raise NotImplementedError
+    return np.tril(np.ones((T,T),dtype=bool))[None, None]

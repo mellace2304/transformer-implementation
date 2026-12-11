@@ -49,7 +49,7 @@ Work through one part at a time. A part is done when its check in `scripts/gradc
 
 | Part | Files | Done when | plan.md |
 |---|---|---|---|
-| 1. Foundations | `functional.py`, `linear.py` ✅, `layernorm.py`, `dropout.py` (`module.py` and `utils/gradcheck.py` are pre-built) | `check_part1_foundations` passes | §3, §4.6, §4.8, §4.10, §5 |
+| 1. Foundations ✅ | `functional.py` ✅, `linear.py` ✅, `layernorm.py` ✅, `dropout.py` ✅ (`module.py` and `utils/gradcheck.py` are pre-built) | `check_part1_foundations` passes | §3, §4.6, §4.8, §4.10, §5 |
 | 2. Embeddings | `layers/embedding.py` | `check_part2_embeddings` passes; PE heatmap looks right | §4.2, §4.3 |
 | 3. Attention | `layers/attention.py` | `check_part3_attention` passes (masked, self, cross) | §4.4–§4.6 |
 | 4. Feed-forward | `layers/feedforward.py` | `check_part4_feedforward` passes | §4.7 |
