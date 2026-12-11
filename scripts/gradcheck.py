@@ -45,7 +45,8 @@ def check_part3_attention() -> None:
 
 def check_part4_feedforward() -> None:
     """PositionwiseFeedForward."""
-    raise NotImplementedError
+    from transformer.layers import PositionwiseFeedForward
+    check_module(PositionwiseFeedForward(4, 16), (np.random.randn(2, 3, 4),))
 
 
 def check_part5_blocks() -> None:
@@ -64,7 +65,7 @@ if __name__ == "__main__":
     check_part1_foundations()
     check_part2_embeddings()
     check_part3_attention()
-    # check_part4_feedforward()
+    check_part4_feedforward()
     # check_part5_blocks()
     # check_part6_full_model()
     pass

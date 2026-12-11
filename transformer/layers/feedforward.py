@@ -16,12 +16,19 @@ class PositionwiseFeedForward(Module):
     def __init__(self, d_model: int, d_ff: int, activation: Callable = relu,
                  dropout: float = 0.0) -> None:
         super().__init__()
-        raise NotImplementedError
-
+        self.fc1 = Linear(d_model,d_ff)
+        self.activation = activation
+        self.fc2 = Linear(d_ff,d_model)
+        
     def forward(self, x: np.ndarray) -> np.ndarray:
         """(B, T, d_model) -> (B, T, d_model)."""
-        raise NotImplementedError
-
+        x1 = self.fc1.forward(x)
+        a = self.activation(x1)
+        self.a = a
+        x2  = self.fc2.forward(a)
+        return x2
     def backward(self, dout: np.ndarray) -> np.ndarray:
         """(B, T, d_model) -> (B, T, d_model)."""
-        raise NotImplementedError
+        dfc2 = self.fc2.backward(dout) * self.activation(self.a,deriv=True)        
+        dfc1 = self.fc1.backward(dfc2)
+        return dfc1
