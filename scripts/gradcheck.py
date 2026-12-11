@@ -51,7 +51,13 @@ def check_part4_feedforward() -> None:
 
 def check_part5_blocks() -> None:
     """EncoderLayer, DecoderLayer."""
-    raise NotImplementedError
+    from transformer.model import EncoderLayer, DecoderLayer
+    from transformer.functional import make_causal_mask, make_padding_mask
+    r = lambda *s: np.random.randn(*s)
+    src_mask = make_padding_mask(np.array([[1, 2, 3], [1, 2, 0]]), 0)
+    check_module(EncoderLayer(8, 2, 16, dropout=0.0), (r(2, 3, 8), src_mask))
+    check_module(DecoderLayer(8, 2, 16, dropout=0.0),
+                 (r(2, 4, 8), r(2, 3, 8), make_causal_mask(4), src_mask))
 
 
 def check_part6_full_model() -> None:
@@ -66,6 +72,6 @@ if __name__ == "__main__":
     check_part2_embeddings()
     check_part3_attention()
     check_part4_feedforward()
-    # check_part5_blocks()
+    check_part5_blocks()
     # check_part6_full_model()
     pass

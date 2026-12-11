@@ -45,14 +45,37 @@ class DecoderLayer(Module):
     def __init__(self, d_model: int, num_heads: int, d_ff: int,
                  dropout: float = 0.1, pre_norm: bool = False) -> None:
         super().__init__()
-        raise NotImplementedError
+        self.attn1 = MultiHeadAttention(d_model,num_heads,dropout=dropout)
+        self.drop1 = Dropout(dropout)     
+        self.norm1 = LayerNorm(d_model)
 
+        self.attn2 = MultiHeadAttention(d_model,num_heads,dropout)
+        self.drop2 = Dropout(dropout)
+        self.norm2 = LayerNorm(d_model)
+
+        self.ffn = PositionwiseFeedForward(d_model,d_ff,dropout=dropout)
+        self.drop3 = Dropout(dropout)
+        self.norm3 = LayerNorm(d_model)
+        
     def forward(self, y: np.ndarray, memory: np.ndarray,
                 tgt_mask: np.ndarray | None = None,
                 src_mask: np.ndarray | None = None) -> np.ndarray:
         """y (B, T_tgt, d_model), memory (B, T_src, d_model) -> (B, T_tgt, d_model)."""
-        raise NotImplementedError
+        y_1 = self.norm1.forward(y + self.drop1.forward(self.attn1.forward(y,y,tgt_mask)))
+        y_2 = self.norm2.forward(y_1 + self.drop2.forward(self.attn2.forward(y_1,memory,src_mask)))
+        out = self.norm3.forward(y_2 + self.drop3.forward(self.ffn.forward(y_2)))
+        return out
 
     def backward(self, dout: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """(B, T_tgt, d_model) -> (dy, dmemory)."""
-        raise NotImplementedError
+        g_3 = self.norm3.backward(dout)
+        dy_3 = g_3 + self.ffn.backward(self.drop3.backward(g_3))
+
+        g_2 = self.norm2.backward(dy_3)
+        dq_2, dmemory = self.attn2.backward(self.drop2.backward(g_2))
+        dy_2 = dq_2 + g_2
+        g_1 = self.norm1.backward(dy_2)
+        dq_1, dkv = self.attn1.backward(self.drop1.backward(g_1))
+        dy_1 = g_1 + dq_1 + dkv 
+                
+        return dy_1, dmemory
