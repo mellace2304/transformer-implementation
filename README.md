@@ -54,7 +54,7 @@ Work through one part at a time. A part is done when its check in `scripts/gradc
 | 3. Attention ✅ | `layers/attention.py` | `check_part3_attention` passes (masked, self, cross) | §4.4–§4.6 |
 | 4. Feed-forward ✅ | `layers/feedforward.py` | `check_part4_feedforward` passes | §4.7 |
 | 5. Blocks ✅ | `model/blocks.py` | `check_part5_blocks` passes | §4.9, §4.11 |
-| 6. Full model | `model/transformer.py`, `training/loss.py` | `check_part6_full_model` passes | §4.12, §4.13 |
+| 6. Full model ✅ | `model/transformer.py`, `training/loss.py` | `check_part6_full_model` passes | §4.12, §4.13 |
 | 7. Training | `training/optim.py`, `data/*`, `scripts/train.py` | overfits one batch, then solves reversal | §4.1, §4.14, §7 |
 | 8. Experiments | `scripts/evaluate.py` | Shakespeare samples, ablations, figures | §4.15, §8 |
 

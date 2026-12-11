@@ -16,7 +16,10 @@ def softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
 
 def log_softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
     """Numerically stable log-softmax along `axis`."""
-    raise NotImplementedError
+    # Stability (same trick as softmax): the max cancels out of z - log(sum(exp z)),
+    # and after subtracting it every exp() is <= 1, so nothing overflows.
+    x = x - np.max(x, axis=axis, keepdims=True)
+    return x - np.log(np.sum(np.exp(x),axis=axis,keepdims=True))
 
 
 def gelu(x: np.ndarray, deriv: bool = False) -> np.ndarray:
