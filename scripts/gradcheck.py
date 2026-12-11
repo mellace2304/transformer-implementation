@@ -24,8 +24,8 @@ def check_part2_embeddings() -> None:
     from transformer.layers import TokenEmbedding
     check_module(TokenEmbedding(10, 4), (np.random.randint(0, 10, (2, 3)),))
     check_module(TokenEmbedding(3, 4), (np.array([[2, 0, 2, 2]]),))   # repeated tokens
-    # Add when done:
-    #   check_module(PositionalEncoding(4), (np.random.randn(2, 3, 4),))
+    from transformer.layers import PositionalEncoding
+    check_module(PositionalEncoding(4), (np.random.randn(2, 3, 4),))
 
 
 def check_part3_attention() -> None:

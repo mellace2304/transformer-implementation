@@ -33,12 +33,20 @@ class PositionalEncoding(Module):
 
     def __init__(self, d_model: int, max_len: int = 512) -> None:
         super().__init__()
-        raise NotImplementedError
+        self.d_model = d_model
+        self.max_len = max_len
+        self.PE_table = np.ndarray((max_len,d_model))
+        
+        pos = np.arange(max_len)[:, None]
+        i2 = np.arange(0, d_model, 2)[None, :]
+        angle = pos / 10000 ** (i2/d_model)
+
+        self.PE_table[:, 0::2] = np.sin(angle)
+        self.PE_table[:, 1::2] = np.cos(angle)
 
     def forward(self, x: np.ndarray) -> np.ndarray:
         """(B, T, d_model) -> (B, T, d_model) with position signal added."""
-        raise NotImplementedError
-
+        return x + self.PE_table[:x.shape[1]]
     def backward(self, dout: np.ndarray) -> np.ndarray:
         """Gradient passes straight through the addition."""
-        raise NotImplementedError
+        return dout
