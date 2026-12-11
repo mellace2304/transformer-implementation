@@ -1,1 +1,0 @@
-Building the Transformer Architecture from "scratch" (using Python + Numpy) and 8-10 page report + end of year presentation on build details/performance/experiences. This is an extension of a lab in which I will build a simple Neural Network model.

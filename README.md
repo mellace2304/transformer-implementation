@@ -6,14 +6,7 @@ An encoder-decoder Transformer built from scratch in NumPy, as an extension of t
 
 ```
 Transformer Petition/
-├── README.md                 ← you are here: layout + build order
-├── info.md                   project description
-├── docs/
-│   ├── plan.md               technical reference (math, shapes, backprop, milestones)
-│   └── outline.md            paper + presentation outline
-├── report/
-│   └── Report.tex            the paper (section skeleton)
-├── nn_lab/                   original neural network lab (unchanged)
+├── README.md                 ← you are here: layout + ├── nn_lab/                   original neural network lab (unchanged)
 │   ├── Model.py, NN_Helpers.py, Preprocess.py, Train.py, Test.py
 ├── data/                     raw data (put Tiny Shakespeare input.txt here)
 ├── transformer/              the package you build
