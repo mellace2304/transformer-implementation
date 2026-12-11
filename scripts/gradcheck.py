@@ -21,7 +21,11 @@ def check_part1_foundations() -> None:
 
 def check_part2_embeddings() -> None:
     """TokenEmbedding, PositionalEncoding."""
-    raise NotImplementedError
+    from transformer.layers import TokenEmbedding
+    check_module(TokenEmbedding(10, 4), (np.random.randint(0, 10, (2, 3)),))
+    check_module(TokenEmbedding(3, 4), (np.array([[2, 0, 2, 2]]),))   # repeated tokens
+    # Add when done:
+    #   check_module(PositionalEncoding(4), (np.random.randn(2, 3, 4),))
 
 
 def check_part3_attention() -> None:
@@ -48,7 +52,7 @@ if __name__ == "__main__":
     np.random.seed(0)
     # Uncomment each part as you finish it.
     check_part1_foundations()
-    # check_part2_embeddings()
+    check_part2_embeddings()
     # check_part3_attention()
     # check_part4_feedforward()
     # check_part5_blocks()

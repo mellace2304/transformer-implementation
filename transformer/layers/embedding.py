@@ -11,15 +11,21 @@ class TokenEmbedding(Module):
 
     def __init__(self, vocab_size: int, d_model: int) -> None:
         super().__init__()
-        raise NotImplementedError
+        self.W = np.random.randn(vocab_size, d_model) * 0.02
+        self.dW = np.zeros((vocab_size, d_model))
+        self.V = vocab_size
+        self.param_names = ["W"]
+        self.d_model = d_model
 
     def forward(self, tokens: np.ndarray) -> np.ndarray:
         """(B, T) int ids -> (B, T, d_model)."""
-        raise NotImplementedError
+        self.tokens = tokens
+        return self.W[tokens] * np.sqrt(self.d_model)
 
     def backward(self, dout: np.ndarray) -> None:
         """Scatter-add dout into the rows of dW that were looked up (no input grad)."""
-        raise NotImplementedError
+        np.add.at(self.dW, self.tokens, dout * np.sqrt(self.d_model))
+
 
 
 class PositionalEncoding(Module):
