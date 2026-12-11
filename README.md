@@ -1,6 +1,6 @@
 # Transformer from Scratch (NumPy)
 
-An encoder-decoder Transformer built from scratch in NumPy, as an extension of the neural network lab. The full technical reference is [`docs/plan.md`](docs/plan.md); the paper and presentation outline is [`docs/outline.md`](docs/outline.md). Stuck or not sure where to begin? See [`docs/hints.md`](docs/hints.md).
+An encoder-decoder Transformer built from scratch in NumPy, as an extension of the neural network lab. 
 
 ## Layout
 
