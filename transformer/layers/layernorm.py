@@ -22,13 +22,21 @@ class LayerNorm(Module):
 
     def forward(self, x: np.ndarray) -> np.ndarray:
         """(..., d_model) -> (..., d_model)."""
-        mean = x.mean(keepdims=True)
-        std = x.std(keepdims=True)
+        mean = x.mean(axis=-1,keepdims=True)
+        std = x.std(axis=-1,keepdims=True)
         self.x_hat = (x - mean) / (np.sqrt(std**2 + self.eps))
         self.scaler = 1 / (np.sqrt(std**2 + self.eps))
         return self.gamma * self.x_hat + self.beta
 
     def backward(self, dout: np.ndarray) -> np.ndarray:
         """(..., d_model) -> (..., d_model); stores dgamma, dbeta."""
+        dout = dout.reshape(-1,self.d_model)
+        x_hat = self.x_hat.reshape(-1,self.d_model)
+
+        self.dbeta += dout.sum(0)
+        self.dgamma += (x_hat * dout).sum(0)
+
+        dx_hat = dout * self.gamma
+        dx = self.scaler.reshape(-1, 1) * (dx_hat - np.mean(dx_hat,axis=-1,keepdims=True) - x_hat * np.mean(dx_hat * x_hat,axis=-1,keepdims=True)) # dx_hat
         
-        raise NotImplementedError
+        return dx.reshape(self.x_hat.shape)

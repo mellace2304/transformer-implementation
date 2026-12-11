@@ -15,8 +15,8 @@ def check_part1_foundations() -> None:
     check_module(Linear(4, 5, bias=False), (np.random.randn(2, 3, 4),))   # no bias
     from transformer.layers import Dropout
     check_module(Dropout(p=0.0), (np.random.randn(2, 3, 4),))
-    # Add the same kind of line as you finish each one:
-    #   check_module(LayerNorm(4), (np.random.randn(2, 3, 4),))
+    from transformer.layers import LayerNorm
+    check_module(LayerNorm(4), (np.random.randn(2, 3, 4),))
 
 
 def check_part2_embeddings() -> None:
