@@ -14,16 +14,25 @@ class Encoder(Module):
                  num_layers: int, max_len: int = 512, dropout: float = 0.1,
                  pre_norm: bool = False) -> None:
         super().__init__()
-        raise NotImplementedError
+        self.tokembed = TokenEmbedding(vocab_size, d_model)
+        self.posembed = PositionalEncoding(d_model,max_len)
+        self.drop = Dropout(dropout)
+        self.layers = [EncoderLayer(d_model,num_heads,d_ff,dropout,pre_norm) for i in range(num_layers)]
 
     def forward(self, src: np.ndarray, src_mask: np.ndarray | None = None) -> np.ndarray:
         """(B, T_src) ids -> memory (B, T_src, d_model)."""
-        raise NotImplementedError
+        embed = self.drop.forward(self.posembed.forward(self.tokembed.forward(src)))
+        for i in range(len(self.layers)):
+            embed = self.layers[i].forward(embed,src_mask)
+        return embed
 
     def backward(self, dmemory: np.ndarray) -> None:
         """Backprop the summed memory gradient down to the embedding table."""
-        raise NotImplementedError
-
+        dout = dmemory
+        for i in range(len(self.layers)-1,-1,-1):
+            dout = self.layers[i].backward(dout)
+        self.tokembed.backward(self.posembed.backward(self.drop.backward(dout)))
+    
 
 class Decoder(Module):
     """Embedding + positional encoding followed by N DecoderLayers."""
@@ -32,18 +41,28 @@ class Decoder(Module):
                  num_layers: int, max_len: int = 512, dropout: float = 0.1,
                  pre_norm: bool = False) -> None:
         super().__init__()
-        raise NotImplementedError
-
+        self.tokembed = TokenEmbedding(vocab_size, d_model)
+        self.posembed = PositionalEncoding(d_model,max_len)
+        self.drop = Dropout(dropout)
+        self.layers = [DecoderLayer(d_model,num_heads,d_ff,dropout,pre_norm) for i in range(num_layers)]
+        
     def forward(self, tgt_in: np.ndarray, memory: np.ndarray,
                 tgt_mask: np.ndarray | None = None,
                 src_mask: np.ndarray | None = None) -> np.ndarray:
         """(B, T_tgt) ids + memory -> hidden states (B, T_tgt, d_model)."""
-        raise NotImplementedError
-
+        self.memory_shape = memory.shape
+        embed = self.drop.forward(self.posembed.forward(self.tokembed.forward(tgt_in)))
+        for i in range(len(self.layers)):
+            embed = self.layers[i].forward(embed,memory,tgt_mask,src_mask)
+        return embed
     def backward(self, dout: np.ndarray) -> np.ndarray:
         """Returns dmemory summed over every layer's cross-attention."""
-        raise NotImplementedError
-
+        dmemory = np.zeros(self.memory_shape)
+        for i in range(len(self.layers)-1,-1,-1):
+            dout, dm = self.layers[i].backward(dout)
+            dmemory += dm
+        self.tokembed.backward(self.posembed.backward(self.drop.backward(dout)))
+        return dmemory            
 
 class Transformer(Module):
     """Full model: Encoder -> Decoder -> Linear to vocabulary logits."""

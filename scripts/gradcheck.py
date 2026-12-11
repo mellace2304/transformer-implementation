@@ -62,7 +62,15 @@ def check_part5_blocks() -> None:
 
 def check_part6_full_model() -> None:
     """Transformer + CrossEntropyLoss on a tiny config."""
-    raise NotImplementedError
+    from transformer.model.transformer import Encoder
+    from transformer.functional import make_padding_mask
+    src = np.array([[1, 2, 3], [1, 2, 0]])
+    check_module(Encoder(5, 8, 2, 16, num_layers=2, dropout=0.0), (src, make_padding_mask(src, 0)))
+    from transformer.model.transformer import Decoder
+    from transformer.functional import make_causal_mask
+    tgt = np.array([[1, 4, 2, 3], [1, 3, 3, 0]])
+    check_module(Decoder(5, 8, 2, 16, num_layers=2, dropout=0.0),
+                 (tgt, np.random.randn(2, 3, 8), make_causal_mask(4), make_padding_mask(src, 0)))
 
 
 if __name__ == "__main__":
@@ -73,5 +81,5 @@ if __name__ == "__main__":
     check_part3_attention()
     check_part4_feedforward()
     check_part5_blocks()
-    # check_part6_full_model()
+    check_part6_full_model()
     pass
