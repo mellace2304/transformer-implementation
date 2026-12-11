@@ -99,13 +99,13 @@ class Transformer(Module):
         ys = np.full((memory.shape[0],1),bos_id)
         for i in range(max_new_tokens):
             if (ys == eos_id).any(axis=1).all():
-                return ys[:, 1:]
+                break
             tgt_mask = make_causal_mask(ys.shape[1])
             h = self.decoder.forward(ys,memory,tgt_mask,src_mask)
             logits = self.out.forward(h)
-            ys = np.concatenate((ys,np.argmax(logits)),axis=1)
-        else:
-            return ys
+            next_id = logits[:, -1, :].argmax(axis=-1)
+            ys = np.concatenate((ys,next_id[:,None]),axis=1)
+        return ys[:, 1:]
                 
         
 
