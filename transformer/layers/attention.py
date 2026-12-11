@@ -46,25 +46,45 @@ class MultiHeadAttention(Module):
 
     def __init__(self, d_model: int, num_heads: int, dropout: float = 0.0) -> None:
         super().__init__()
-        raise NotImplementedError
+        self.h = num_heads
+        self.d_k = d_model // num_heads
+        self.W_q = Linear(d_model,d_model)
+        self.W_k = Linear(d_model,d_model)
+        self.W_v = Linear(d_model,d_model)
+        self.W_o = Linear(d_model,d_model)
+        self.attn = ScaledDotProductAttention()
+    # split_heads / merge_heads are written for you (pure reshaping).
+    # They need self.h (number of heads) and self.d_k (= d_model // h) to be set in __init__.
+    # Also: they're each other's backward. Gradient of split = merge, gradient of merge = split.
 
     def split_heads(self, x: np.ndarray) -> np.ndarray:
-        """(B, T, d_model) -> (B, h, T, d_k)."""
-        raise NotImplementedError
+        """(B, T, d_model) -> (B, h, T, d_k).  Cut the columns into h strips, one per head."""
+        B, T, _ = x.shape
+        return x.reshape(B, T, self.h, self.d_k).transpose(0, 2, 1, 3)
 
     def merge_heads(self, x: np.ndarray) -> np.ndarray:
-        """(B, h, T, d_k) -> (B, T, d_model)."""
-        raise NotImplementedError
+        """(B, h, T, d_k) -> (B, T, d_model).  Glue the h strips back side by side."""
+        B, _, T, _ = x.shape
+        return x.transpose(0, 2, 1, 3).reshape(B, T, self.h * self.d_k)
 
     def forward(self, x_q: np.ndarray, x_kv: np.ndarray,
                 mask: np.ndarray | None = None) -> np.ndarray:
         """Self-attention when x_q is x_kv; cross-attention otherwise. -> (B, Tq, d_model)."""
-        raise NotImplementedError
+        Q = self.split_heads(self.W_q.forward(x_q))
+        K = self.split_heads(self.W_k.forward(x_kv))
+        V = self.split_heads(self.W_v.forward(x_kv))
+        O = self.attn.forward(Q,K,V,mask)
+        out = self.W_o.forward(self.merge_heads(O))
+        return out
 
     def backward(self, dout: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """(B, Tq, d_model) -> (dx_q, dx_kv); for self-attention the caller sums them."""
-        raise NotImplementedError
+        dO = self.split_heads(self.W_o.backward(dout))
+        dQ, dK, dV = self.attn.backward(dO)
+        dx_q = self.W_q.backward(self.merge_heads(dQ))
+        dx_kv = self.W_k.backward( self.merge_heads(dK)) + self.W_v.backward(self.merge_heads(dV))
+        return dx_q, dx_kv
 
     def attention_weights(self) -> np.ndarray:
         """Return the cached (B, h, Tq, Tk) attention map for visualization."""
-        raise NotImplementedError
+        return self.attn.P

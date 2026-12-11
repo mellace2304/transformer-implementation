@@ -29,8 +29,16 @@ def numerical_gradient(f: Callable[[], float], x: np.ndarray, eps: float = 1e-5)
 
 
 def relative_error(a: np.ndarray, b: np.ndarray) -> float:
-    """max |a - b| / max(|a| + |b|, tiny)."""
-    return float(np.max(np.abs(a - b)) / max(np.max(np.abs(a) + np.abs(b)), 1e-12))
+    """max |a - b| / max(|a| + |b|), or the plain difference when both gradients are ~0.
+
+    Some gradients are truly zero (e.g. the bias of W_k in attention), and then the
+    relative error would be noise divided by noise. In that case report |a - b| instead.
+    """
+    scale = np.max(np.abs(a) + np.abs(b))
+    diff = np.max(np.abs(a - b))
+    if scale < 1e-7:
+        return float(diff)
+    return float(diff / scale)
 
 
 def check_module(module: Module, inputs: tuple[np.ndarray, ...], eps: float = 1e-5,
