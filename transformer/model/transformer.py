@@ -5,6 +5,7 @@ See docs/plan.md §1 (data flow), §4.12 (stacks + output head), §4.15 (greedy 
 import numpy as np
 from transformer.layers import Module, Linear, LayerNorm, Dropout, TokenEmbedding, PositionalEncoding
 from transformer.model.blocks import EncoderLayer, DecoderLayer
+from transformer.functional import make_padding_mask, make_causal_mask
 
 
 class Encoder(Module):
@@ -72,15 +73,23 @@ class Transformer(Module):
                  max_len: int = 512, dropout: float = 0.1, pad_id: int = 0,
                  pre_norm: bool = False, tie_weights: bool = False) -> None:
         super().__init__()
-        raise NotImplementedError
-
+        self.encoder = Encoder(src_vocab,d_model,num_heads,d_ff,num_layers,max_len,dropout,pre_norm)
+        self.decoder = Decoder(tgt_vocab,d_model,num_heads,d_ff,num_layers,max_len,dropout,pre_norm)
+        self.out = Linear(d_model,tgt_vocab)
+        self.pad_id = pad_id
     def forward(self, src: np.ndarray, tgt_in: np.ndarray) -> np.ndarray:
         """(B, T_src), (B, T_tgt) ids -> logits (B, T_tgt, V); builds masks internally."""
-        raise NotImplementedError
-
+        src_mask = make_padding_mask(src,self.pad_id)
+        tgt_mask = make_causal_mask(tgt_in.shape[1])
+        
+        memory = self.encoder.forward(src,src_mask)
+        vals = self.decoder.forward(tgt_in,memory,tgt_mask,src_mask)
+        return self.out.forward(vals)
     def backward(self, dlogits: np.ndarray) -> None:
         """Backprop dL/dlogits through the decoder, then the encoder."""
-        raise NotImplementedError
+        dh = self.out.backward(dlogits)
+        dmemory = self.decoder.backward(dh)
+        self.encoder.backward(dmemory)
 
     def generate(self, src: np.ndarray, max_new_tokens: int, bos_id: int,
                  eos_id: int) -> np.ndarray:
