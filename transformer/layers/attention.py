@@ -14,7 +14,8 @@ class ScaledDotProductAttention(Module):
 
     def __init__(self, dropout: float = 0.0) -> None:
         super().__init__()
-        ...
+        
+
     def forward(self, Q: np.ndarray, K: np.ndarray, V: np.ndarray,
                 mask: np.ndarray | None = None) -> np.ndarray:
         """Q (B,h,Tq,d_k), K/V (B,h,Tk,d_k), mask broadcastable to (B,h,Tq,Tk) -> (B,h,Tq,d_k)."""
@@ -22,19 +23,23 @@ class ScaledDotProductAttention(Module):
         self.K = K
         self.V = V
         
-        d_k = Q.shape[-1]
-        scores = Q @ K.swapaxes(-1, -2) / np.sqrt(d_k)
+        self.d_k = Q.shape[-1]
+        S = Q @ K.swapaxes(-1, -2) / np.sqrt(self.d_k)
         if mask is not None:
-            scores = np.where(mask, scores, -1e9) 
-        P = softmax(scores)     
+            S = np.where(mask, S, -1e9) 
+        P = softmax(S)     
 
         self.P = P
         
         return P @ V 
     def backward(self, dout: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """(B,h,Tq,d_k) -> (dQ, dK, dV)."""
-        raise NotImplementedError
-
+        dV = self.P.swapaxes(-1,-2) @ dout
+        dP = dout @ self.V.swapaxes(-1,-2)
+        dS = self.P * (dP - np.sum(dP * self.P, axis=-1, keepdims=True))
+        dK = dS.swapaxes(-1,-2) @ self.Q / np.sqrt(self.d_k)
+        dQ = dS @ self.K / np.sqrt(self.d_k)
+        return dQ, dK, dV
 
 class MultiHeadAttention(Module):
     """Project to Q/K/V, split into h heads, attend, merge heads, project out."""

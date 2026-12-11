@@ -30,7 +30,15 @@ def check_part2_embeddings() -> None:
 
 def check_part3_attention() -> None:
     """ScaledDotProductAttention (with/without mask), MultiHeadAttention (self + cross)."""
-    raise NotImplementedError
+    from transformer.layers import ScaledDotProductAttention
+    from transformer.functional import make_causal_mask, make_padding_mask
+    r = lambda *s: np.random.randn(*s)
+    check_module(ScaledDotProductAttention(), (r(2, 2, 3, 4), r(2, 2, 3, 4), r(2, 2, 3, 4)))
+    check_module(ScaledDotProductAttention(), (r(2, 2, 4, 4), r(2, 2, 4, 4), r(2, 2, 4, 4), make_causal_mask(4)))
+    pad = make_padding_mask(np.array([[1, 2, 3, 0, 0], [1, 2, 3, 4, 0]]), 0)
+    check_module(ScaledDotProductAttention(), (r(2, 2, 3, 4), r(2, 2, 5, 4), r(2, 2, 5, 4), pad))  # cross-attn shapes
+    # Add when done:
+    #   check_module(MultiHeadAttention(8, 2), (r(2, 3, 8), r(2, 3, 8)))
 
 
 def check_part4_feedforward() -> None:
@@ -53,7 +61,7 @@ if __name__ == "__main__":
     # Uncomment each part as you finish it.
     check_part1_foundations()
     check_part2_embeddings()
-    # check_part3_attention()
+    check_part3_attention()   # fails until the `keepsdims` typo in attention.py is fixed
     # check_part4_feedforward()
     # check_part5_blocks()
     # check_part6_full_model()
