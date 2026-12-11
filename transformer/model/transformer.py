@@ -94,7 +94,20 @@ class Transformer(Module):
     def generate(self, src: np.ndarray, max_new_tokens: int, bos_id: int,
                  eos_id: int) -> np.ndarray:
         """Greedy autoregressive decoding: (B, T_src) -> (B, <= max_new_tokens) ids."""
-        raise NotImplementedError
+        src_mask = make_padding_mask(src,self.pad_id)
+        memory = self.encoder.forward(src,src_mask=src_mask)
+        ys = np.full((memory.shape[0],1),bos_id)
+        for i in range(max_new_tokens):
+            if (ys == eos_id).any(axis=1).all():
+                return ys[:, 1:]
+            tgt_mask = make_causal_mask(ys.shape[1])
+            h = self.decoder.forward(ys,memory,tgt_mask,src_mask)
+            logits = self.out.forward(h)
+            ys = np.concatenate((ys,np.argmax(logits)),axis=1)
+        else:
+            return ys
+                
+        
 
     def save(self, path: str) -> None:
         """Persist parameters to disk."""
